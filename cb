@@ -14,20 +14,20 @@ _main() {
 		  $this <string>
 
 		EOF
-		return 1
+		return
 	fi
 	local cmd
 	case "$(uname -s)" in
 	Darwin)
-		cmd=pbcopy
+		cmd="pbcopy"
 		;;
 	Linux)
 		case "${XDG_SESSION_TYPE:-}" in
 		x11)
-			cmd=xclip
+			cmd="xclip -selection clipboard"
 			;;
 		wayland)
-			cmd=wl-copy
+			cmd="wl-copy"
 			;;
 		esac
 		;;
@@ -37,10 +37,10 @@ _main() {
 	esac
 
 	if [[ -n "$cmd" ]] && command -v "$cmd" &>/dev/null; then
-		printf '%s' "$*" | $cmd
+		printf '%s' "$1" | $cmd
 	else
 		# use OSC 52 escape sequence
-		local b64="$(printf '%s' "$*" | base64 -w 0)"
+		local b64; b64="$(printf '%s' "$1" | base64 | tr -d '\n')" || return 1
 		if [[ -n "$TMUX" ]]; then
 			printf '\ePtmux;\e\e]52;c;%s\a\e\\' "$b64"
 		else
