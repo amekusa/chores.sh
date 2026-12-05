@@ -32,7 +32,7 @@ _main() {
 		esac
 		;;
 	*)
-		cmd=clip
+		cmd="clip"
 		;;
 	esac
 
